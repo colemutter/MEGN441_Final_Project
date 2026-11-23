@@ -1,0 +1,10 @@
+# Request: which block to locate.
+# "red", "green" or "blue". Leave empty to get the most recently seen block of any color.
+string color
+---
+# Response
+bool success
+string message                       # Reason when success is false
+string color                         # Color of the block that was returned
+rosbot_msgs/ObjectPosition position  # Block position in base_link (same frame ik_node uses)
+float64 age                          # Seconds since the camera saw this block

@@ -1,0 +1,8 @@
+# Goal
+bool data
+---
+# Result
+bool success
+---
+# Feedback
+int32 progress
