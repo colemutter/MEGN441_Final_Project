@@ -14,6 +14,7 @@ setup(
     entry_points={
         'console_scripts': [
             'llm_client = llm_bridge_robot.llm_client:main',
+            'llm_action_manager = llm_bridge_robot.llm_action_manager:main'
         ],
     },
 )

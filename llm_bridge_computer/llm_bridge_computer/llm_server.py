@@ -10,7 +10,7 @@ def main():
     rclpy.init()
     node = Node('llm_server')
     port = node.declare_parameter('port', 8000).value
-    model = node.declare_parameter('model', 'gemini-3.6-flash').value
+    model = node.declare_parameter('model', 'gemini-3.5-flash-lite').value
     client = genai.Client()
 
     class Handler(BaseHTTPRequestHandler):

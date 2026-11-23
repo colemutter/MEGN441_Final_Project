@@ -14,7 +14,7 @@ class LlmClient(Node):
     def __init__(self):
         super().__init__('llm_client')
         # Set this to your laptop's IP on the robot's hotspot.
-        self.server_url = self.declare_parameter('server_url', 'http://192.168.149.100:8000').value
+        self.server_url = self.declare_parameter('server_url', 'http://192.168.149.213:8000').value
         self.publisher = self.create_publisher(String, 'llm/response', 10)
         self.create_subscription(String, 'llm/prompt', self.on_prompt, 10)
         self.get_logger().info(f'Sending prompts to {self.server_url}')
