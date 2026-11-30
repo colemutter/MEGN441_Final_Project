@@ -43,6 +43,7 @@ class LlmActionManager(Node):
         self.open_gripper_client = ActionClient(self, Gripper, 'open_gripper')
         self.close_gripper_client = ActionClient(self, Gripper, 'close_gripper')
         self.move_arm_client = ActionClient(self, MoveArm, 'move_arm')
+        self.arm_reset_client = ActionClient(self, Gripper, 'reset_arm')
         self.create_subscription(String, 'llm/response', self.on_response, 10)
         self.publisher = self.create_publisher(String, 'llm/prompt', 10)
         time.sleep(1.0)
