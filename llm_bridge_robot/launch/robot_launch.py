@@ -34,7 +34,7 @@ def generate_launch_description():
         sensors_launch,
         TimerAction(period=5.0, actions=[nav_launch]),  # give the sensors 5 s to start
         TimerAction(period=15.0, actions=[rviz_launch]),  # give nav 10 s more to settle
-        Node(package='llm_bridge_robot', executable='llm_client', output='screen'),
+        #Node(package='llm_bridge_robot', executable='llm_client', output='screen'),
         Node(package='arm_control', executable='ik_node', output='screen'),
         Node(package='llm_bridge_robot', executable='arm_action_server', output='screen'),
     ])

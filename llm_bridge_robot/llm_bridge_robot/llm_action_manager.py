@@ -7,6 +7,7 @@ from nav2_msgs.action import NavigateToPose
 from std_msgs.msg import String
 from rosbot_msgs.action import Gripper, MoveArm
 import json
+import time
 
 SYSTEM_PROMPT = """You are a robot that has access to the following functions:
 navigate: move the robot to a given x, y, and orientation (in that order and all floats)
@@ -16,7 +17,7 @@ move_arm: move the gripper to a given x, y, and z in meters relative to the robo
 TaskComplete: the task is complete
 TaskInvalid: the task cannot be completed through the set actions we have access to.
 
-RESPONSE_FORMAT: You will always respond with a JSON object. Return only the JSON Object. No lables or extra text. It will always have all of the following keys:
+RESPONSE_FORMAT: You will always respond with a JSON object. Return only the JSON Object. No lables or extra text. IMPORTANT: RETURNING ANYTHING ALONG WITH THE JSON< EVEN A LABEL WILL BREAK THE SYSTEM.It will always have all of the following keys:
 action: the action name to perform
 arg0: the first argument to the action write "None" if the action does not require an argument
 arg1: the second argument to the action write "None" if the action does not require an argument
@@ -30,6 +31,8 @@ PROMPT_HISTORY = "\nACTION HISTORY:"
 
 FEEDBACK_HISTORY = "\nFEEDBACK HISTORY:"
 
+TIMESTAMP_LABEL = "\nTIMESTAMP:"
+
 class LlmActionManager(Node):
     def __init__(self):
         super().__init__('llm_action_manager')
@@ -41,6 +44,7 @@ class LlmActionManager(Node):
         self.move_arm_client = ActionClient(self, MoveArm, 'move_arm')
         self.create_subscription(String, 'llm/response', self.on_response, 10)
         self.publisher = self.create_publisher(String, 'llm/prompt', 10)
+        time.sleep(1.0)
         self.send_prompt()
 
     # The timer callback handles all logic of what to do when
@@ -77,7 +81,7 @@ class LlmActionManager(Node):
     def send_prompt(self):
         global SYSTEM_PROMPT
         global PROMPT_HISTORY
-        prompt = SYSTEM_PROMPT + str(self.get_parameter('task').value) + PROMPT_HISTORY + FEEDBACK_HISTORY
+        prompt = SYSTEM_PROMPT + str(self.get_parameter('task').value) + PROMPT_HISTORY + FEEDBACK_HISTORY + TIMESTAMP_LABEL + str(self.get_clock().now().nanoseconds)
         self.publisher.publish(String(data=prompt))
 
 

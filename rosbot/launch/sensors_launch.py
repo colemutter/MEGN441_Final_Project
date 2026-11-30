@@ -59,7 +59,7 @@ def generate_launch_description():
     # a list of all of the nodes, launch files, etc.
     return launch.LaunchDescription([
         sllidar_node,
-        orbec_launch,
+        #orbec_launch,
         laser_filter_node,
         # rviz_node
     ])
