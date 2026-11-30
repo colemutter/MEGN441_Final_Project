@@ -11,6 +11,8 @@
   <exec_depend>rosbot_msgs</exec_depend>
   <exec_depend>rosbot</exec_depend>
   <exec_depend>arm_control</exec_depend>
+  <exec_depend>rosbot_nav</exec_depend>
+  <exec_depend>nav2_bringup</exec_depend>
 
   <export>
     <build_type>ament_python</build_type>
