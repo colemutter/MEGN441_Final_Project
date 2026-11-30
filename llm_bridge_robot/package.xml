@@ -8,6 +8,9 @@
 
   <exec_depend>rclpy</exec_depend>
   <exec_depend>std_msgs</exec_depend>
+  <exec_depend>rosbot_msgs</exec_depend>
+  <exec_depend>rosbot</exec_depend>
+  <exec_depend>arm_control</exec_depend>
 
   <export>
     <build_type>ament_python</build_type>

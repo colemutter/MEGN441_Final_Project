@@ -5,10 +5,14 @@ from rclpy.node import Node
 from rclpy.action import ActionClient
 from nav2_msgs.action import NavigateToPose
 from std_msgs.msg import String
+from rosbot_msgs.action import Gripper, MoveArm
 import json
 
 SYSTEM_PROMPT = """You are a robot that has access to the following functions:
 navigate: move the robot to a given x, y, and orientation (in that order and all floats)
+open_gripper: open the gripper (no arguments)
+close_gripper: close the gripper (no arguments)
+move_arm: move the gripper to a given x, y, and z in meters relative to the robot base (in that order and all floats)
 TaskComplete: the task is complete
 
 RESPONSE_FORMAT: You will always respond with a JSON object. Return only the JSON Object. No lables or extra text. It will always have all of the following keys:
@@ -30,6 +34,9 @@ class LlmActionManager(Node):
 
         self.declare_parameter('task', 'Move to the robot to pose 0.0, 0.0, 0.0')
         self.action_client = ActionClient(self, NavigateToPose, 'navigate_to_pose')
+        self.open_gripper_client = ActionClient(self, Gripper, 'open_gripper')
+        self.close_gripper_client = ActionClient(self, Gripper, 'close_gripper')
+        self.move_arm_client = ActionClient(self, MoveArm, 'move_arm')
         self.create_subscription(String, 'llm/response', self.on_response, 10)
         self.publisher = self.create_publisher(String, 'llm/prompt', 10)
         self.send_prompt()
@@ -45,6 +52,15 @@ class LlmActionManager(Node):
         if action == 'navigate':
             self.send_nav_goal(arg0, arg1, arg2)
             global PROMPT_HISTORY
+            PROMPT_HISTORY += f"\n{action} {arg0} {arg1} {arg2}"
+        elif action == 'open_gripper':
+            self.send_arm_goal(self.open_gripper_client, Gripper.Goal())
+            PROMPT_HISTORY += f"\n{action}"
+        elif action == 'close_gripper':
+            self.send_arm_goal(self.close_gripper_client, Gripper.Goal())
+            PROMPT_HISTORY += f"\n{action}"
+        elif action == 'move_arm':
+            self.send_arm_goal(self.move_arm_client, MoveArm.Goal(x=float(arg0), y=float(arg1), z=float(arg2)))
             PROMPT_HISTORY += f"\n{action} {arg0} {arg1} {arg2}"
         elif action == 'TaskComplete' :
             self.destroy_node()
@@ -94,7 +110,21 @@ class LlmActionManager(Node):
 
     def result_callback(self, future):
         global FEEDBACK_HISTORY
-        FEEDBACK_HISTORY += f"\n{future.result().feedback.status_message}"
+        FEEDBACK_HISTORY += f"\nnavigate success: {future.result().status == 4}"  # 4 = SUCCEEDED
+        self.send_prompt()
+
+    def send_arm_goal(self, client, goal_msg):
+        client.wait_for_server()
+        future = client.send_goal_async(goal_msg)
+        future.add_done_callback(self.arm_goal_response_callback)
+
+    def arm_goal_response_callback(self, future):
+        future.result().get_result_async().add_done_callback(self.arm_result_callback)
+
+    def arm_result_callback(self, future):
+        global FEEDBACK_HISTORY
+        FEEDBACK_HISTORY += f"\narm action success: {future.result().result.success}"
+        self.send_prompt()
 
 
 

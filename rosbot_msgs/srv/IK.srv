@@ -1,0 +1,6 @@
+# Request: target position (same fields as ObjectPosition)
+rosbot_msgs/ObjectPosition position
+---
+# Response
+bool success                         # False if the target is out of reach
+rosbot_msgs/ArmPosition position     # Servo pulses for the joints

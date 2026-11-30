@@ -22,6 +22,9 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/BlockDetection.msg"
   "srv/BlockPosition.srv"
   "action/Pickup.action"
+  "srv/IK.srv"
+  "action/MoveArm.action"
+  "action/Gripper.action"
   DEPENDENCIES std_msgs
   DEPENDENCIES geometry_msgs
   # TODO

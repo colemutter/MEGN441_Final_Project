@@ -1,0 +1,9 @@
+# Goal: target position in base_link (meters)
+float64 x
+float64 y
+float64 z
+---
+# Result
+bool success     # False if the target is out of reach
+---
+# Feedback (none)
