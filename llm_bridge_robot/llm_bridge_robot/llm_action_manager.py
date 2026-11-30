@@ -15,6 +15,7 @@ open_gripper: open the gripper (no arguments)
 close_gripper: close the gripper (no arguments)
 move_arm: move the gripper to a given x, y, and z in meters relative to the robot base (in that order and all floats)
 TaskComplete: the task is complete
+ResetArm: reset the arm to the default position (you want to do this before TaskComplete if the arm has moved at all during our task)
 TaskInvalid: the task cannot be completed through the set actions we have access to.
 
 RESPONSE_FORMAT: You will always respond with a JSON object. Return only the JSON Object. No lables or extra text. IMPORTANT: RETURNING ANYTHING ALONG WITH THE JSON< EVEN A LABEL WILL BREAK THE SYSTEM.It will always have all of the following keys:
@@ -71,6 +72,9 @@ class LlmActionManager(Node):
         elif action == 'TaskComplete' :
             self.destroy_node()
             rclpy.shutdown()
+        elif action == 'ResetArm' :
+            self.send_arm_goal(self.move_arm_client, Gripper.Goal())
+            PROMPT_HISTORY += f"\n{action}"
         else :
             print("Invalid action")
             if action == 'TaskInvalid':

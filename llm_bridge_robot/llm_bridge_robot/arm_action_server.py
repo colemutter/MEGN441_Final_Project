@@ -27,6 +27,7 @@ class ArmActionServer(Node):
         ActionServer(self, Gripper, 'open_gripper', self.open_gripper)
         ActionServer(self, Gripper, 'close_gripper', self.close_gripper)
         ActionServer(self, MoveArm, 'move_arm', self.move_arm)
+        ActionServer(self, Gripper, 'reset_arm', self.reset_arm)
 
     def move_servos(self, targets, duration):
         self.board.bus_servo_set_position(duration, targets)
@@ -39,6 +40,11 @@ class ArmActionServer(Node):
 
     def close_gripper(self, goal_handle):
         self.move_servos([(10, GRIPPER_CLOSED)], GRIP_TIME)
+        goal_handle.succeed()
+        return Gripper.Result(success=True)
+
+    def reset_arm(self, goal_handle):
+        self.move_servos([(1, 500), (2, 750), (3, 40), (4, 250), (5, 500)], MOVE_TIME)
         goal_handle.succeed()
         return Gripper.Result(success=True)
 
