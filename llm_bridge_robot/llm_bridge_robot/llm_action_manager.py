@@ -14,6 +14,7 @@ open_gripper: open the gripper (no arguments)
 close_gripper: close the gripper (no arguments)
 move_arm: move the gripper to a given x, y, and z in meters relative to the robot base (in that order and all floats)
 TaskComplete: the task is complete
+TaskInvalid: the task cannot be completed through the set actions we have access to.
 
 RESPONSE_FORMAT: You will always respond with a JSON object. Return only the JSON Object. No lables or extra text. It will always have all of the following keys:
 action: the action name to perform
@@ -25,6 +26,7 @@ YOUR OVERALL TASK TO COMPLETE:
 """
 
 PROMPT_HISTORY = "\nACTION HISTORY:"
+
 
 FEEDBACK_HISTORY = "\nFEEDBACK HISTORY:"
 
@@ -43,6 +45,7 @@ class LlmActionManager(Node):
 
     # The timer callback handles all logic of what to do when
     def on_response(self, msg):
+        global PROMPT_HISTORY
         data = json.loads(msg.data)
 
         action = data['action']
@@ -51,7 +54,6 @@ class LlmActionManager(Node):
         arg2 = data['arg2']
         if action == 'navigate':
             self.send_nav_goal(arg0, arg1, arg2)
-            global PROMPT_HISTORY
             PROMPT_HISTORY += f"\n{action} {arg0} {arg1} {arg2}"
         elif action == 'open_gripper':
             self.send_arm_goal(self.open_gripper_client, Gripper.Goal())
@@ -67,6 +69,8 @@ class LlmActionManager(Node):
             rclpy.shutdown()
         else :
             print("Invalid action")
+            if action == 'TaskInvalid':
+                print("Invalid action: this robot does not have the tools required to complete this action")
             self.destroy_node()
             rclpy.shutdown()
 
