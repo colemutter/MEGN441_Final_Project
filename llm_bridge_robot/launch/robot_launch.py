@@ -37,4 +37,5 @@ def generate_launch_description():
         #Node(package='llm_bridge_robot', executable='llm_client', output='screen'),
         Node(package='arm_control', executable='ik_node', output='screen'),
         Node(package='llm_bridge_robot', executable='arm_action_server', output='screen'),
+        Node(package='llm_bridge_robot', executable='motion_action_server', output='screen'),
     ])

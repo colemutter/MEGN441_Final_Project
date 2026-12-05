@@ -5,7 +5,7 @@ from rclpy.node import Node
 from rclpy.action import ActionClient
 from nav2_msgs.action import NavigateToPose
 from std_msgs.msg import String
-from rosbot_msgs.action import Gripper, MoveArm
+from rosbot_msgs.action import Gripper, MoveArm, Motion
 import json
 import time
 
@@ -14,6 +14,7 @@ navigate: move the robot to a given x, y, and orientation (in that order and all
 open_gripper: open the gripper (no arguments)
 close_gripper: close the gripper (no arguments)
 move_arm: move the gripper to a given x, y, and z in meters relative to the robot base (in that order and all floats)
+drive: move the robot by a given distance (in meters) along a path while turning to a given angle (in radians) both relative to the robot base (in that order and all floats)
 TaskComplete: the task is complete
 ResetArm: reset the arm to the default position (you want to do this before TaskComplete if the arm has moved at all during our task)
 TaskInvalid: the task cannot be completed through the set actions we have access to.
@@ -23,6 +24,11 @@ action: the action name to perform
 arg0: the first argument to the action write "None" if the action does not require an argument
 arg1: the second argument to the action write "None" if the action does not require an argument
 arg2: the third argument to the action write "None" if the action does not require an argument
+
+SYSTEM INFORMATION:
+The positive x-axis is forward relative to the robot base
+The positive z-axis is up relative to the robot base
+The positive y-axis is left relative to the robot base
 
 YOUR OVERALL TASK TO COMPLETE:
 """
@@ -39,6 +45,7 @@ class LlmActionManager(Node):
         super().__init__('llm_action_manager')
 
         self.declare_parameter('task', 'Move to the robot to pose 0.0, 0.0, 0.0')
+        self.drive_client = ActionClient(self, Motion, 'drive')
         self.action_client = ActionClient(self, NavigateToPose, 'navigate_to_pose')
         self.open_gripper_client = ActionClient(self, Gripper, 'open_gripper')
         self.close_gripper_client = ActionClient(self, Gripper, 'close_gripper')
@@ -69,6 +76,9 @@ class LlmActionManager(Node):
             PROMPT_HISTORY += f"\n{action}"
         elif action == 'move_arm':
             self.send_arm_goal(self.move_arm_client, MoveArm.Goal(x=float(arg0), y=float(arg1), z=float(arg2)))
+            PROMPT_HISTORY += f"\n{action} {arg0} {arg1} {arg2}"
+        elif action == 'drive':
+            self.send_drive_goal(self.drive_client, Motion.Goal(distance=float(arg0), angle=float(arg1)))
             PROMPT_HISTORY += f"\n{action} {arg0} {arg1} {arg2}"
         elif action == 'TaskComplete' :
             self.destroy_node()

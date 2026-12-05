@@ -1,0 +1,8 @@
+# Goal: distance and angle of travel
+float64 distance
+float64 angle
+---
+# Result
+bool success
+---
+# Feedback (none)

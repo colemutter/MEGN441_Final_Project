@@ -17,6 +17,7 @@ setup(
             'llm_client = llm_bridge_robot.llm_client:main',
             'llm_action_manager = llm_bridge_robot.llm_action_manager:main',
             'arm_action_server = llm_bridge_robot.arm_action_server:main',
+            'motion_action_server = llm_bridge_robot.motion_action_server:main',
         ],
     },
 )
