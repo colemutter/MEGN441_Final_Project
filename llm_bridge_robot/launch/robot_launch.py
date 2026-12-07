@@ -24,15 +24,6 @@ def generate_launch_description():
         }.items(),
     )
 
-    # Depth camera for block_detector (publishes /depth_cam/color/... and /depth_cam/depth/...)
-    camera_launch = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(
-            os.path.join(get_package_share_directory('orbbec_camera'), 'launch/dabai_dcw.launch.py')),
-        launch_arguments={'camera_name': 'depth_cam',
-                          'depth_registration': 'true',
-                          'align_mode': 'HW'}.items(),
-    )
-
     # Same as: ros2 launch nav2_bringup rviz_launch.py
     rviz_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
@@ -44,7 +35,6 @@ def generate_launch_description():
         TimerAction(period=5.0, actions=[nav_launch]),  # give the sensors 5 s to start
         TimerAction(period=15.0, actions=[rviz_launch]),  # give nav 10 s more to settle
         #Node(package='llm_bridge_robot', executable='llm_client', output='screen'),
-        camera_launch,
         Node(package='block_detector', executable='block_detector', name='block_detector', output='screen'),
         Node(package='arm_control', executable='ik_node', output='screen'),
         Node(package='llm_bridge_robot', executable='arm_action_server', output='screen'),

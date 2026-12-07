@@ -34,7 +34,11 @@ def generate_launch_description():
     # `ros2 launch example_pkg example_launch.py`
     orbec_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
-            os.path.join(orbec_package_path, 'launch/dabai_dcw2.launch.py')),
+            os.path.join(orbec_package_path, 'launch/dabai_dcw.launch.py')),
+        # block_detector expects /depth_cam/... topics with depth aligned to color
+        launch_arguments={'camera_name': 'depth_cam',
+                          'depth_registration': 'true',
+                          'align_mode': 'HW'}.items(),
     )
 
     laser_filter_node = launch_ros.actions.Node(
@@ -59,7 +63,7 @@ def generate_launch_description():
     # a list of all of the nodes, launch files, etc.
     return launch.LaunchDescription([
         sllidar_node,
-        #orbec_launch,
+        orbec_launch,
         laser_filter_node,
         # rviz_node
     ])
