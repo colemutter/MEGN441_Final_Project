@@ -28,6 +28,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "action/MoveArm.action"
   "action/Gripper.action"
   "action/LookForBlocks.action"
+  "action/Motion.action"
   DEPENDENCIES std_msgs
   DEPENDENCIES geometry_msgs
   # TODO

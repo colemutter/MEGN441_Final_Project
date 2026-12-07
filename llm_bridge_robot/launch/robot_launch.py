@@ -48,4 +48,5 @@ def generate_launch_description():
         Node(package='block_detector', executable='block_detector', name='block_detector', output='screen'),
         Node(package='arm_control', executable='ik_node', output='screen'),
         Node(package='llm_bridge_robot', executable='arm_action_server', output='screen'),
+        Node(package='llm_bridge_robot', executable='motion_action_server', output='screen'),
     ])
