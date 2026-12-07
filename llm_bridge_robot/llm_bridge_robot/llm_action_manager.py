@@ -79,6 +79,9 @@ class LlmActionManager(Node):
         elif action == 'move_arm':
             self.send_arm_goal(self.move_arm_client, MoveArm.Goal(x=float(arg0), y=float(arg1), z=float(arg2)))
             PROMPT_HISTORY += f"\n{action} {arg0} {arg1} {arg2}"
+        elif action == 'drive':
+            self.send_arm_goal(self.drive_client, Motion.Goal(distance=float(arg0), angle=float(arg1)))
+            PROMPT_HISTORY += f"\n{action} {arg0} {arg1}"
         elif action == 'look_for_blocks':
             self.send_arm_goal(self.look_client, LookForBlocks.Goal())
             PROMPT_HISTORY += f"\n{action}"

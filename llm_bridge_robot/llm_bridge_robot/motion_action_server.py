@@ -10,7 +10,7 @@ from geometry_msgs.msg import Twist
 
 from rosbot_msgs.action import Motion
 
-VELOCITY = 5.0
+VELOCITY = 1.0
 W = 5.0
 
 class MotionActionServer(Node):
@@ -19,7 +19,9 @@ class MotionActionServer(Node):
         ActionServer(self, Motion, 'drive', self.drive)
         self.publisher = self.create_publisher(Twist, 'cmd_vel', 10)
 
-    def drive(self, dist, angle):
+    def drive(self, goal_handle):
+        dist = goal_handle.request.distance
+        angle = goal_handle.request.angle
         if dist == 0 and angle != 0:
             t = abs(angle / W)
             w = W
@@ -35,7 +37,9 @@ class MotionActionServer(Node):
         time.sleep(t)
         msg.linear.x = 0.0
         msg.angular.z = 0.0
-        self.publisher.publisher(msg)
+        self.publisher.publish(msg)
+        goal_handle.succeed()
+        return Motion.Result(success=True)
 
 def main():
     rclpy.init()
