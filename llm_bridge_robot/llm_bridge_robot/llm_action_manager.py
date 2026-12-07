@@ -10,11 +10,11 @@ import json
 import time
 
 SYSTEM_PROMPT = """You are a robot that has access to the following functions:
-navigate: move the robot to a given x, y, and orientation (in that order and all floats)
+navigate: move the robot to a given x, y, and orientation (in that order and all floats). Use when you have a set location on the map frame to travel to.
 open_gripper: open the gripper (no arguments)
 close_gripper: close the gripper (no arguments)
 move_arm: move the gripper to a given x, y, and z in meters relative to the robot base (in that order and all floats)
-drive: move the robot by a given distance (in meters) along a path while turning to a given angle (in radians) both relative to the robot base (in that order and all floats)
+drive: move the robot by a given distance (in meters) along a path while turning to a given angle (in radians) both relative to the robot base (in that order and all floats). Use when you have a set distance to travel.
 look_for_blocks: look left, in front and right of the robot and report the color and x, y, z of every block seen (same frame as move_arm) (no arguments)
 TaskComplete: the task is complete
 ResetArm: reset the arm to the default position (you want to do this before TaskComplete if the arm has moved at all during our task)
