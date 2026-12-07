@@ -5,7 +5,7 @@ from rclpy.node import Node
 from rclpy.action import ActionClient
 from nav2_msgs.action import NavigateToPose
 from std_msgs.msg import String
-from rosbot_msgs.action import Gripper, MoveArm
+from rosbot_msgs.action import Gripper, MoveArm, LookForBlocks
 import json
 import time
 
@@ -14,6 +14,7 @@ navigate: move the robot to a given x, y, and orientation (in that order and all
 open_gripper: open the gripper (no arguments)
 close_gripper: close the gripper (no arguments)
 move_arm: move the gripper to a given x, y, and z in meters relative to the robot base (in that order and all floats)
+look_for_blocks: look left, in front and right of the robot and report the color and x, y, z of every block seen (same frame as move_arm) (no arguments)
 TaskComplete: the task is complete
 ResetArm: reset the arm to the default position (you want to do this before TaskComplete if the arm has moved at all during our task)
 TaskInvalid: the task cannot be completed through the set actions we have access to.
@@ -44,6 +45,7 @@ class LlmActionManager(Node):
         self.close_gripper_client = ActionClient(self, Gripper, 'close_gripper')
         self.move_arm_client = ActionClient(self, MoveArm, 'move_arm')
         self.arm_reset_client = ActionClient(self, Gripper, 'reset_arm')
+        self.look_client = ActionClient(self, LookForBlocks, 'look_for_blocks')
         self.create_subscription(String, 'llm/response', self.on_response, 10)
         self.publisher = self.create_publisher(String, 'llm/prompt', 10)
         time.sleep(1.0)
@@ -70,11 +72,14 @@ class LlmActionManager(Node):
         elif action == 'move_arm':
             self.send_arm_goal(self.move_arm_client, MoveArm.Goal(x=float(arg0), y=float(arg1), z=float(arg2)))
             PROMPT_HISTORY += f"\n{action} {arg0} {arg1} {arg2}"
+        elif action == 'look_for_blocks':
+            self.send_arm_goal(self.look_client, LookForBlocks.Goal())
+            PROMPT_HISTORY += f"\n{action}"
         elif action == 'TaskComplete' :
             self.destroy_node()
             rclpy.shutdown()
         elif action == 'ResetArm' :
-            self.send_arm_goal(self.move_arm_client, Gripper.Goal())
+            self.send_arm_goal(self.arm_reset_client, Gripper.Goal())
             PROMPT_HISTORY += f"\n{action}"
         else :
             print("Invalid action")
@@ -136,7 +141,10 @@ class LlmActionManager(Node):
 
     def arm_result_callback(self, future):
         global FEEDBACK_HISTORY
-        FEEDBACK_HISTORY += f"\narm action success: {future.result().result.success}"
+        result = future.result().result
+        FEEDBACK_HISTORY += f"\narm action success: {result.success}"
+        for color, p in zip(getattr(result, 'colors', []), getattr(result, 'positions', [])):
+            FEEDBACK_HISTORY += f"\nfound {color} block at x={p.x:.3f} y={p.y:.3f} z={p.z:.3f}"
         self.send_prompt()
 
 

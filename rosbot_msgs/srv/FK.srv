@@ -1,0 +1,7 @@
+# Request: servo pulses (only pos1-pos5 are used)
+rosbot_msgs/ArmPosition position
+---
+# Response: gripper tip pose in base_link
+bool success
+geometry_msgs/Pose pose
+float64[16] transform                # Same pose as a 4x4 matrix, row-major

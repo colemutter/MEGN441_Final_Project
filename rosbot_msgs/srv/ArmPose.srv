@@ -1,0 +1,6 @@
+# Request: none. Reads the current servo pulses from the board.
+---
+# Response: gripper tip pose in base_link
+bool success
+geometry_msgs/Pose pose
+float64[16] transform                # Same pose as a 4x4 matrix, row-major

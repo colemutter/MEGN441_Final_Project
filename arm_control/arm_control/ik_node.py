@@ -2,7 +2,7 @@ import rclpy
 from rclpy.node import Node
 
 from rosbot_msgs.msg import ArmPosition, ObjectPosition
-from rosbot_msgs.srv import IK
+from rosbot_msgs.srv import IK, FK
  
 import numpy as np
 
@@ -45,11 +45,48 @@ def angle_to_pulse(angle):
     return pulse
 
 def pulse_to_angle(pulse):
-    # TODO
-    
-    
-    
-    return pulse
+    angle = []
+    for i in range(len(pulse)):
+        deg = (pulse[i] - max_pulses[i]) / (min_pulses[i] - max_pulses[i]) * (min_angles[i] - max_angles[i]) + max_angles[i]
+        angle.append(np.radians(deg))
+    return angle
+
+
+## Forward kinematics (4x4 homogeneous transforms) ##
+def rot_x(a):
+    c, s = np.cos(a), np.sin(a)
+    return np.array([[1, 0, 0, 0], [0, c, -s, 0], [0, s, c, 0], [0, 0, 0, 1]])
+
+def rot_y(a):
+    c, s = np.cos(a), np.sin(a)
+    return np.array([[c, 0, s, 0], [0, 1, 0, 0], [-s, 0, c, 0], [0, 0, 0, 1]])
+
+def rot_z(a):
+    c, s = np.cos(a), np.sin(a)
+    return np.array([[c, -s, 0, 0], [s, c, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]])
+
+def trans(x, y, z):
+    T = np.eye(4)
+    T[:3, 3] = [x, y, z]
+    return T
+
+def fk_calc(pulse):
+    a = pulse_to_angle(pulse)
+    base, t1, t2, t3 = [joint_signs[i] * a[i] for i in range(4)]
+    t1 = t1 + np.pi/2.0  # undo the "0 rad = straight up" servo offset used in ik_calc
+
+    return (rot_z(base) @ trans(0, 0, l0)
+            @ rot_y(-t1) @ trans(l1, 0, 0)
+            @ rot_y(-t2) @ trans(l2, 0, 0)
+            @ rot_y(-t3) @ trans(lengths[3], 0, 0)
+            @ rot_x(a[4]))
+
+def rot_to_quat(R):
+    w = np.sqrt(max(0.0, 1 + R[0, 0] + R[1, 1] + R[2, 2])) / 2
+    x = np.copysign(np.sqrt(max(0.0, 1 + R[0, 0] - R[1, 1] - R[2, 2])) / 2, R[2, 1] - R[1, 2])
+    y = np.copysign(np.sqrt(max(0.0, 1 - R[0, 0] + R[1, 1] - R[2, 2])) / 2, R[0, 2] - R[2, 0])
+    z = np.copysign(np.sqrt(max(0.0, 1 - R[0, 0] - R[1, 1] + R[2, 2])) / 2, R[1, 0] - R[0, 1])
+    return x, y, z, w
 
 class IKNode(Node):
     def __init__(self):
@@ -69,6 +106,18 @@ class IKNode(Node):
         )
 
         self.ik_service = self.create_service(IK, 'ik_service', self.ik_service_callback)
+        self.fk_service = self.create_service(FK, 'fk_service', self.fk_service_callback)
+
+    def fk_service_callback(self, request, response):
+        p = request.position
+        T = fk_calc([p.pos1, p.pos2, p.pos3, p.pos4, p.pos5])
+
+        response.pose.position.x, response.pose.position.y, response.pose.position.z = T[:3, 3]
+        q = response.pose.orientation
+        q.x, q.y, q.z, q.w = rot_to_quat(T[:3, :3])
+        response.transform = T.flatten().tolist()
+        response.success = True
+        return response
 
     def ik_service_callback(self, request, response):
         p = request.position

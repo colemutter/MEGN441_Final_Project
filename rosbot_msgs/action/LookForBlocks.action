@@ -1,0 +1,8 @@
+# Goal (none)
+---
+# Result: every block seen, in base_link (the same x, y, z that move_arm / ik_service take)
+bool success
+string[] colors
+geometry_msgs/Point[] positions
+---
+# Feedback (none)
